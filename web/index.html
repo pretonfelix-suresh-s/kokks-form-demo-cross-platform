@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Customer Form Creator</title>
+<style>
+:root{font-family:Arial,sans-serif;color:#192338;background:#f4f6fb}*{box-sizing:border-box}body{margin:0;padding:32px 16px}.wrap{max-width:850px;margin:auto}.card{background:white;border:1px solid #dce2ed;border-radius:14px;padding:24px;margin:18px 0;box-shadow:0 5px 20px #17233b0b}h1{margin:5px 0 8px}h2{font-size:19px;margin:0 0 8px}p{color:#667085;line-height:1.5}.eyebrow{color:#3157d5;font-size:12px;font-weight:bold;letter-spacing:1px;text-transform:uppercase}button{background:#3157d5;color:white;border:0;border-radius:8px;padding:12px 18px;font-weight:bold;font-size:14px;cursor:pointer}button:disabled{opacity:.6}.row{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.field{min-width:0}.full{grid-column:1/-1}label{display:block;font-weight:bold;font-size:13px;margin-bottom:7px}input,select,textarea{width:100%;border:1px solid #cfd6e2;border-radius:8px;padding:11px;font:inherit;background:white}input[type=checkbox],input[type=radio]{width:auto}textarea{min-height:90px}.section{border-top:1px solid #e7eaf0;margin-top:23px;padding-top:22px}.section:first-child{border:0;margin:0;padding:0}.muted{font-size:13px;color:#667085}.chooser{background:#f7f8ff;border:1px solid #e0e5ff;padding:17px;border-radius:10px}.dynamic{background:#fcfdff;border:1px dashed #cbd3e3;border-radius:10px;padding:18px;margin-top:18px}.hidden{display:none}.actions{display:flex;justify-content:flex-end;gap:10px;margin-top:24px}.secondary{background:#edf0f7;color:#26334d}.result{background:#effaf3;border:1px solid #bfe5cc;padding:16px;border-radius:10px;margin-top:20px}pre{white-space:pre-wrap;overflow-wrap:anywhere}@media(max-width:600px){.grid{grid-template-columns:1fr}.full{grid-column:auto}.card{padding:18px}}
+</style></head>
+<body><main class="wrap">
+<header><div class="eyebrow">Customer operations</div><h1>Customer Form Creator</h1><p>Create a customer form, choose one of four form types, then choose a related option. The fields change based on both selections.</p></header>
+<section class="card row" id="start"><div><h2>Create a form</h2><p style="margin:4px 0 0">Click the button to open the form fields.</p></div><button type="button" id="create">＋ Create Form</button></section>
+<form class="card hidden" id="form">
+<section class="section"><h2>1. Customer details</h2><p class="muted">These fields are common to every form type.</p><div class="grid">
+<div class="field"><label for="customerName">Customer name *</label><input id="customerName" name="Customer name" required placeholder="Enter customer name"></div>
+<div class="field"><label for="customerLocation">Customer location *</label><input id="customerLocation" name="Customer location" required placeholder="City, region or address"></div>
+<div class="field"><label for="email">Customer email</label><input id="email" name="Customer email" type="email" placeholder="name@example.com"></div>
+<div class="field"><label for="phone">Customer phone</label><input id="phone" name="Customer phone" type="tel" placeholder="Phone number"></div>
+</div></section>
+<section class="section"><h2>2. Select form type</h2><p class="muted">The second dropdown options depend on the form type you select.</p>
+<div class="chooser"><div class="field"><label for="type">Form type *</label><select id="type" name="Form type" required><option value="">-- Choose form type --</option><option value="business">Business Development</option><option value="renewal">Renewal</option><option value="maintenance">Maintenance</option><option value="support">Customer Support</option></select></div>
+<div class="field hidden" id="subWrap" style="margin-top:16px"><label id="subLabel" for="sub">Business option *</label><select id="sub" name="Specific option" required><option value="">-- Choose an option --</option></select></div></div>
+<div class="dynamic hidden" id="dynamic" aria-live="polite"><h2 id="dynamicTitle">Additional details</h2><div class="grid" id="fields"></div></div>
+</section>
+<div class="actions"><button class="secondary" type="reset">Clear</button><button type="submit">Submit Form</button></div>
+<div class="result hidden" id="result"><h2>Submission received (demo)</h2><p class="muted">Collected form values:</p><pre id="output"></pre></div>
+</form></main>
+<script>
+const schema={
+ business:{label:"Business Development",options:{
+  new:{label:"New Business Opportunity",title:"New business opportunity",fields:[["Opportunity / project name","text",1],["Estimated business value","number"],["Expected closing date","date"],["Budget range","select",0,["Below ₹1 lakh","₹1–5 lakh","₹5–20 lakh","Above ₹20 lakh"]],["Decision maker","text"],["Opportunity description","textarea",0,null,1]]},
+  loan:{label:"Loan / Financial Proposal",title:"Loan and financial proposal",fields:[["Loan type","select",1,["Business loan","Equipment loan","Working capital","Other"]],["Requested loan amount","number",1],["Preferred term (months)","number"],["Annual business income","number"],["Collateral available?","radio",0,["Yes","No"]],["Additional financial details","textarea",0,null,1]]},
+  partner:{label:"Partnership Proposal",title:"Partnership proposal",fields:[["Partnership type","select",0,["Channel partner","Technology partner","Reseller","Strategic alliance"]],["Partner organization","text",1],["Proposed start date","date"],["Target territory","text"],["Partnership objectives","textarea",0,null,1]]}
+ }},
+ renewal:{label:"Renewal",options:{
+  contract:{label:"Contract Renewal",title:"Contract renewal details",fields:[["Contract number","text",1],["Renewal from date","date",1],["Renewal till date","date",1],["Renewal term","select",0,["6 months","1 year","2 years","3 years"]],["Renewal value","number"],["Renewal notes","textarea",0,null,1]]},
+  subscription:{label:"Subscription Renewal",title:"Subscription renewal details",fields:[["Subscription ID","text",1],["Current plan","select",0,["Basic","Standard","Premium","Enterprise"]],["Current period from","date"],["Current period till","date",1],["Enable auto-renewal?","radio",0,["Yes","No"]],["Subscription notes","textarea",0,null,1]]},
+  warranty:{label:"Warranty Extension",title:"Warranty extension details",fields:[["Product / model","text",1],["Serial number","text"],["Current warranty expiry","date",1],["Extension period","select",0,["3 months","6 months","1 year","2 years"]],["Warranty notes","textarea",0,null,1]]}
+ }},
+ maintenance:{label:"Maintenance",options:{
+  preventive:{label:"Preventive Maintenance",title:"Preventive maintenance details",fields:[["Asset / equipment name","text",1],["Asset ID","text"],["Scheduled maintenance date","date",1],["Preferred time","time"],["Maintenance frequency","select",0,["Monthly","Quarterly","Half-yearly","Annually"]],["Maintenance checklist / notes","textarea",0,null,1]]},
+  repair:{label:"Repair Request",title:"Repair request details",fields:[["Equipment / product","text",1],["Issue category","select",0,["Electrical","Mechanical","Software","Other"]],["Priority","radio",0,["Low","Medium","High","Critical"]],["Issue noticed on","date"],["Equipment stopped?","radio",0,["Yes","No"]],["Describe the issue","textarea",1,null,1]]},
+  inspection:{label:"Site Inspection",title:"Site inspection details",fields:[["Inspection site address","text",1],["Inspection date","date",1],["Assigned inspector","text"],["Inspection type","select",0,["Routine","Safety","Quality","Compliance"]],["Special access required?","checkbox"],["Inspection instructions","textarea",0,null,1]]}
+ }},
+ support:{label:"Customer Support",options:{
+  complaint:{label:"Complaint",title:"Complaint details",fields:[["Complaint category","select",0,["Product","Service","Billing","Delivery","Other"]],["Date of complaint","date",1],["Severity","radio",0,["Low","Medium","High"]],["Complaint description","textarea",1,null,1]]},
+  enquiry:{label:"General Enquiry",title:"General enquiry details",fields:[["Enquiry topic","select",0,["Product information","Pricing","Order status","Other"]],["Preferred response method","select",0,["Email","Phone","SMS"]],["Response required by","date"],["What would the customer like to know?","textarea",1,null,1]]},
+  feedback:{label:"Feedback",title:"Customer feedback details",fields:[["Feedback area","select",0,["Product","Service","Staff","Overall experience"]],["Rating (1–5)","number"],["Feedback date","date"],["Would customer recommend us?","radio",0,["Yes","No","Not sure"]],["Feedback comments","textarea",1,null,1]]}
+ }}
+};
+const $=id=>document.getElementById(id), form=$("form"), type=$("type"), sub=$("sub");
+$("create").onclick=()=>{form.classList.remove("hidden");$("create").textContent="Form opened";$("create").disabled=true;form.scrollIntoView({behavior:"smooth"});};
+function clearDynamic(){$("fields").replaceChildren();$("dynamic").classList.add("hidden");$("result").classList.add("hidden");}
+type.onchange=()=>{sub.replaceChildren(new Option("-- Choose an option --",""));clearDynamic();let item=schema[type.value];$("subWrap").classList.toggle("hidden",!item);if(!item){sub.required=false;return;}sub.required=true;$("subLabel").textContent=item.label+" option *";Object.entries(item.options).forEach(([key,val])=>sub.add(new Option(val.label,key)));};
+sub.onchange=()=>{clearDynamic();let item=schema[type.value]?.options[sub.value];if(!item)return;$("dynamicTitle").textContent=item.title;item.fields.forEach((f,i)=>$("fields").append(makeField(f,i)));$("dynamic").classList.remove("hidden");};
+function makeField(f,index){let [label,type,required=0,options=[],full=0]=f,wrap=document.createElement("div");wrap.className="field"+(full?" full":"");let id="extra_"+index+"_"+label.toLowerCase().replace(/[^a-z0-9]+/g,"_"),lab=document.createElement("label");lab.htmlFor=id;lab.textContent=label+(required?" *":"");wrap.append(lab);let el;
+if(type==="textarea"){el=document.createElement("textarea");}
+else if(type==="select"){el=document.createElement("select");el.add(new Option("-- Select --",""));options.forEach(x=>el.add(new Option(x,x)));}
+else if(type==="radio"){el=document.createElement("div");options.forEach((x,i)=>{let l=document.createElement("label");l.style.cssText="display:inline-flex;gap:6px;align-items:center;margin:5px 14px 5px 0;font-weight:normal";let r=document.createElement("input");r.type="radio";r.name=label;r.value=x;r.required=!!required&&i===0;l.append(r,document.createTextNode(x));el.append(l);});wrap.append(el);return wrap;}
+else{el=document.createElement("input");el.type=type;if(type==="checkbox")el.style.width="auto";}
+el.id=id;el.name=label;el.required=!!required;wrap.append(el);return wrap;}
+form.onsubmit=e=>{e.preventDefault();let data={};new FormData(form).forEach((v,k)=>{data[k]=v instanceof File?(v.name||""):v;});data["Form type"]=schema[type.value].label;data["Specific option"]=schema[type.value].options[sub.value].label;$("output").textContent=JSON.stringify(data,null,2);$("result").classList.remove("hidden");$("result").scrollIntoView({behavior:"smooth",block:"nearest"});};
+form.onreset=()=>setTimeout(()=>{ $("subWrap").classList.add("hidden");sub.replaceChildren(new Option("-- Choose an option --",""));clearDynamic();},0);
+</script></body></html>
